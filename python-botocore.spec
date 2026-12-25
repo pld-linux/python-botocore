@@ -1,6 +1,6 @@
 #
 # Conditional build:
-%bcond_with	doc	# Sphinx documentation (generated with python3, needs python3 < 3.12 and urllib3 < 2)
+%bcond_without	doc	# Sphinx documentation
 %bcond_with	tests	# unit tests (die with MemoryError)
 
 Summary:	Low-level, data-driven core of boto 3
@@ -18,25 +18,25 @@ Patch0:		botocore-dateutil3.patch
 URL:		https://pypi.org/project/botocore/
 BuildRequires:	python-modules >= 1:2.7
 BuildRequires:	python-setuptools
-%if %{with tests}
-BuildRequires:	python-behave >= 1.2.5
+%if %{with doc} || %{with tests}
 BuildRequires:	python-dateutil >= 2.1
 BuildRequires:	python-dateutil < 4
 BuildRequires:	python-jmespath >= 0.7.1
 BuildRequires:	python-jmespath < 1
+BuildRequires:	python-urllib3 >= 1.25.4
+BuildRequires:	python-urllib3 < 1.27
+%endif
+%if %{with tests}
+BuildRequires:	python-behave >= 1.2.5
 BuildRequires:	python-jsonschema >= 2.5.1
 BuildRequires:	python-mock >= 1.3.0
 BuildRequires:	python-nose >= 1.3.7
-BuildRequires:	python-urllib3 >= 1.25.4
-BuildRequires:	python-urllib3 < 1.27
 %endif
 BuildRequires:	rpm-pythonprov
 BuildRequires:	rpmbuild(macros) >= 1.714
 %if %{with doc}
-BuildRequires:	python3-guzzle_sphinx_theme
-BuildRequires:	python3-jmespath >= 0.7.1
-BuildRequires:	python3-jmespath < 2
-BuildRequires:	sphinx-pdg-3
+BuildRequires:	python-guzzle_sphinx_theme
+BuildRequires:	sphinx-pdg-2
 %endif
 Requires:	python-modules >= 1:2.7
 BuildArch:	noarch
@@ -80,7 +80,7 @@ nosetests-%{py_ver} tests
 %if %{with doc}
 PYTHONPATH=$(pwd) \
 %{__make} -C docs html \
-	SPHINXBUILD=sphinx-build-3
+	SPHINXBUILD=sphinx-build-2
 %endif
 
 %install
